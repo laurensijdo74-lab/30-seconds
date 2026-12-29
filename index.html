@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#101724" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="30 Seconds" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <title>30 Seconds – De Spellenzolder</title>
   <style>
     :root {
@@ -36,7 +43,13 @@
     p { margin:0; }
     .muted { color:var(--muted); }
     .logo { display:flex; align-items:center; gap:9px; font-weight:900; white-space:nowrap; }
-    .logo-mark { display:grid; place-items:center; width:45px; height:45px; border-radius:14px; color:#0d1521; background:var(--yellow); font-size:14px; transform:rotate(-5deg); }
+    .logo-mark { width:52px; height:52px; border-radius:15px; object-fit:cover; box-shadow:0 7px 18px rgba(0,0,0,.24); transform:rotate(-3deg); }
+    .app-install { display:flex; align-items:center; gap:11px; margin:0 0 16px; padding:10px 12px; border:1px solid rgba(74,163,255,.3); border-radius:13px; background:rgba(74,163,255,.07); }
+    .app-install img { width:38px; height:38px; border-radius:11px; flex:none; }
+    .app-install-copy { min-width:0; flex:1; }
+    .app-install-copy strong { display:block; font-size:13px; }
+    .app-install-copy span { display:block; color:var(--muted); font-size:12px; }
+    .app-install .btn { flex:none; padding:8px 11px; font-size:12px; }
     .card { background:rgba(21,30,44,.94); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); }
     .panel { padding:20px; }
     .setup-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr); gap:16px; }
@@ -142,10 +155,15 @@
   <main class="wrap">
     <header class="topbar">
       <div><div class="eyebrow">De Spellenzolder</div><h1>30 Seconds</h1><p class="muted">Het 30 Seconds-partijspel van De Spellenzolder.</p></div>
-      <div class="logo"><span class="logo-mark">30″</span><span>SECONDS</span></div>
+      <div class="logo"><img class="logo-mark" src="icons/icon-192.png" alt="30 Seconds logo"><span>SECONDS</span></div>
     </header>
 
     <section id="setupScreen" class="card panel">
+      <div class="app-install">
+        <img src="icons/icon-192.png" alt="App-logo">
+        <div class="app-install-copy"><strong>Ook als app op je telefoon</strong><span>Open het browsermenu en kies ‘Installeren’ of ‘Toevoegen aan startscherm’.</span></div>
+        <button class="btn primary hidden" id="installBtn" type="button">Installeer</button>
+      </div>
       <div class="setup-grid">
         <div>
           <h2>Nieuw spel instellen</h2>
@@ -328,12 +346,37 @@
     function showEnd(){ clearTimer(); $('gameScreen').classList.add('hidden'); $('endScreen').classList.remove('hidden'); const sorted=[...state.teams].sort((a,b)=>b.score-a.score); $('winnerLabel').textContent=`${sorted[0].name} wint met ${sorted[0].score} punten!`; renderScores('finalScores'); }
     function setPreset(group, attr, value){document.querySelectorAll(`#${group} .preset`).forEach(b=>b.classList.toggle('active',b.dataset[attr]===value));}
 
+    let deferredInstallPrompt = null;
+    function setupInstall() {
+      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+      window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        $('installBtn').classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        $('installBtn').classList.add('hidden');
+      });
+      $('installBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) {
+          alert('Open het browsermenu en kies “Installeren” of “Toevoegen aan startscherm”.');
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        $('installBtn').classList.add('hidden');
+      });
+    }
+
     function openSettings(){clearTimer(); state.running=false; $('gameScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden'); document.body.classList.remove('game-mode'); if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
     $('teamCount').addEventListener('change',renderTeamInputs); $('startBtn').addEventListener('click',startGame); $('startTurnBtn').addEventListener('click',startTurn); $('completeTurnBtn').addEventListener('click',completeTurn); $('newGameBtn').addEventListener('click',()=>{openSettings();});
     document.querySelectorAll('#timePresets .preset').forEach(b=>b.addEventListener('click',()=>{state.seconds=Number(b.dataset.seconds);setPreset('timePresets','seconds',b.dataset.seconds);}));
     document.querySelectorAll('#difficultyPresets .preset').forEach(b=>b.addEventListener('click',()=>{state.difficulty=b.dataset.difficulty;setPreset('difficultyPresets','difficulty',b.dataset.difficulty);}));
     $('rulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.add('show')); $('closeRulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.remove('show')); $('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')$('modalBackdrop').classList.remove('show');});
     renderTeamInputs();
+    setupInstall();
   </script>
 </body>
 </html>
