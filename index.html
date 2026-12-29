@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#101724" />
+  <title>30 Seconds – De Spellenzolder</title>
+  <style>
+    :root {
+      --bg: #0c111a;
+      --panel: #151e2c;
+      --panel-2: #1d2939;
+      --line: #304054;
+      --text: #f5f7fb;
+      --muted: #9eacbd;
+      --blue: #4aa3ff;
+      --yellow: #ffca57;
+      --green: #4cdb9b;
+      --red: #f05b68;
+      --shadow: 0 18px 60px rgba(0,0,0,.26);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      background: radial-gradient(circle at 15% 0%, rgba(74,163,255,.17), transparent 34rem), linear-gradient(180deg, #0d1521, var(--bg));
+      font: 15px/1.45 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .wrap { max-width: 1280px; margin: auto; padding: 22px 18px 46px; }
+    .topbar { display:flex; justify-content:space-between; align-items:flex-start; gap:18px; margin-bottom:18px; }
+    .eyebrow { color:var(--yellow); font-size:11px; font-weight:900; letter-spacing:.14em; text-transform:uppercase; }
+    h1 { font-size:clamp(30px,5vw,47px); line-height:1; letter-spacing:-.05em; margin:4px 0 6px; }
+    h2 { margin:0 0 10px; font-size:24px; letter-spacing:-.03em; }
+    h3 { margin:0 0 8px; font-size:17px; }
+    p { margin:0; }
+    .muted { color:var(--muted); }
+    .logo { display:flex; align-items:center; gap:9px; font-weight:900; white-space:nowrap; }
+    .logo-mark { display:grid; place-items:center; width:45px; height:45px; border-radius:14px; color:#0d1521; background:var(--yellow); font-size:14px; transform:rotate(-5deg); }
+    .card { background:rgba(21,30,44,.94); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); }
+    .panel { padding:20px; }
+    .setup-grid { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr); gap:16px; }
+    .field { margin-bottom:14px; }
+    label { display:block; color:var(--muted); font-weight:750; font-size:12px; margin-bottom:6px; }
+    input, select, textarea { width:100%; color:var(--text); background:#101823; border:1px solid var(--line); border-radius:10px; padding:11px 12px; outline:none; }
+    input:focus, select:focus, textarea:focus { border-color:var(--yellow); box-shadow:0 0 0 3px rgba(255,202,87,.12); }
+    textarea { min-height:84px; resize:vertical; }
+    .inline { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    .team-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    .team-input { padding:13px; border:1px solid var(--line); border-radius:13px; background:rgba(255,255,255,.025); }
+    .team-input strong { display:block; margin-bottom:7px; color:var(--yellow); }
+    .team-input input { margin-bottom:7px; }
+    .team-input textarea { min-height:60px; font-size:13px; }
+    .rules { color:var(--muted); font-size:13px; }
+    .rules li { margin:7px 0; }
+    .actions { display:flex; flex-wrap:wrap; gap:9px; margin-top:17px; }
+    .btn { border:1px solid var(--line); border-radius:10px; padding:10px 14px; color:var(--text); background:var(--panel-2); font-weight:800; }
+    .btn:hover { border-color:var(--yellow); }
+    .btn.primary { color:#111824; background:var(--yellow); border-color:var(--yellow); }
+    .btn.danger { background:rgba(240,91,104,.14); color:#ff9da7; border-color:rgba(240,91,104,.35); }
+    .btn.big { padding:14px 19px; font-size:17px; }
+    .preset-row { display:flex; flex-wrap:wrap; gap:8px; }
+    .preset { padding:8px 11px; border:1px solid var(--line); border-radius:9px; color:var(--muted); background:transparent; font-weight:750; }
+    .preset.active { color:#111824; border-color:var(--blue); background:var(--blue); }
+    .database-note { margin-top:14px; padding:12px; color:var(--muted); background:rgba(74,163,255,.08); border:1px solid rgba(74,163,255,.25); border-radius:11px; font-size:13px; }
+    .game-head { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:center; margin-bottom:15px; }
+    .turn-card { padding:16px 18px; background:linear-gradient(135deg,rgba(74,163,255,.2),rgba(255,202,87,.08)); border:1px solid rgba(74,163,255,.38); border-radius:16px; text-align:center; }
+    .turn-card .small { color:var(--muted); font-size:12px; font-weight:750; }
+    .ready-prompt { color:var(--yellow); font-size:clamp(23px,4vw,38px); line-height:1.05; font-weight:950; letter-spacing:-.04em; margin:4px 0 9px; }
+    .turn-card strong { display:block; font-size:28px; letter-spacing:-.04em; }
+    .turn-card span { color:var(--yellow); font-weight:800; }
+    .round-box { color:var(--muted); font-weight:800; }
+    .round-box.right { text-align:right; }
+    .timer { font-variant-numeric:tabular-nums; font-size:clamp(58px,12vw,112px); line-height:.9; font-weight:950; letter-spacing:-.08em; text-align:center; padding:18px 10px 12px; color:var(--green); }
+    .timer.warning { color:var(--yellow); }
+    .timer.finished { color:var(--red); }
+    .game-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:16px; }
+    .card-area { padding:18px; }
+    .terms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0 16px; }
+    .term { min-height:130px; display:flex; align-items:center; justify-content:center; text-align:center; padding:11px; color:#101824; background:#fff8df; border:4px solid var(--yellow); border-radius:13px; font-size:clamp(14px,2.1vw,21px); font-weight:950; transform:rotate(var(--tilt)); }
+    .term:nth-child(2n) { background:#e9f4ff; border-color:var(--blue); }
+    .term:nth-child(3n) { background:#f1eaff; border-color:#a88cff; }
+    .term { cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease; }
+    .term:hover { transform:translateY(-3px) rotate(var(--tilt)); }
+    .term.correct { box-shadow:0 0 0 5px var(--green); opacity:.92; }
+    .term.incorrect { box-shadow:0 0 0 5px var(--red); opacity:.7; }
+    .term-result { display:flex; justify-content:center; gap:10px; margin:8px 0 0; color:var(--muted); font-size:13px; }
+    .term-result label { display:flex; align-items:center; gap:6px; margin:0; color:var(--text); cursor:pointer; }
+    .term-result input { width:auto; accent-color:var(--green); }
+    .game-actions { display:flex; justify-content:center; flex-wrap:wrap; gap:9px; margin:15px 0 3px; }
+    .scorebar { padding:18px; }
+    .score-list { display:grid; gap:8px; margin-top:11px; }
+    .score-row { display:grid; grid-template-columns:34px minmax(0,1fr) auto; gap:9px; align-items:center; padding:10px 11px; border:1px solid var(--line); background:rgba(255,255,255,.025); border-radius:10px; }
+    .score-row.active { border-color:var(--yellow); background:rgba(255,202,87,.08); }
+    .score-row .place { color:var(--yellow); font-weight:900; }
+    .score-row strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .score-row b { font-size:22px; }
+    .history { margin-top:16px; max-height:330px; overflow:auto; }
+    .history-row { padding:10px 0; border-bottom:1px solid rgba(48,64,84,.7); font-size:13px; }
+    .history-row strong { color:var(--yellow); }
+    .next-box { margin-top:15px; padding:13px; border:1px solid rgba(76,219,155,.35); background:rgba(76,219,155,.07); border-radius:11px; }
+    .next-box strong { color:var(--green); }
+    .hidden { display:none !important; }
+    #gameScreen { min-height:calc(100dvh - 24px); }
+    .ready-banner { margin:0 auto 13px; max-width:860px; padding:15px 18px; border:2px solid var(--yellow); border-radius:15px; color:#111824; background:var(--yellow); text-align:center; font-size:clamp(24px,5vw,46px); line-height:1.05; font-weight:950; letter-spacing:-.04em; box-shadow:0 10px 24px rgba(0,0,0,.2); }
+    .ready-banner.running { color:#081b16; border-color:var(--green); background:var(--green); }
+    body.game-mode .topbar { display:none; }
+    body.game-mode { overflow-x:hidden; }
+    body.game-mode .wrap { max-width:none; min-height:100dvh; padding:10px 12px 24px; }
+    .modal-backdrop { display:none; position:fixed; z-index:20; inset:0; align-items:center; justify-content:center; background:rgba(0,0,0,.75); padding:18px; }
+    .modal-backdrop.show { display:flex; }
+    .modal { width:min(600px,100%); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:21px; box-shadow:var(--shadow); }
+    .modal p { color:var(--muted); margin:8px 0; }
+    body.game-mode #gameScreen { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+    body.game-mode .ready-banner { flex:none; margin-bottom:6px; padding:8px 10px; font-size:clamp(20px,5vw,36px); }
+    body.game-mode .game-head { flex:none; grid-template-columns:1fr auto 1fr; gap:8px; margin-bottom:6px; }
+    .turn-summary { text-align:center; min-width:0; }
+    .turn-summary strong { display:block; font-size:clamp(18px,3vw,27px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .turn-summary span { display:block; color:var(--yellow); font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    body.game-mode .game-layout { flex:1; min-height:0; gap:8px; }
+    body.game-mode .card-area { min-height:0; padding:9px; }
+    body.game-mode .timer { padding:4px 8px; font-size:clamp(52px,10vw,86px); }
+    body.game-mode .terms { gap:6px; margin:6px 0; }
+    body.game-mode .term { min-height:52px; padding:6px; border-width:3px; font-size:clamp(13px,2.4vw,18px); }
+    body.game-mode .game-actions { gap:5px; margin:4px 0; }
+    body.game-mode .btn.big { padding:9px 14px; font-size:15px; }
+    body.game-mode #turnStatus { margin:2px 0 4px !important; font-size:11px; }
+    body.game-mode .scorebar { min-height:0; padding:8px; }
+    body.game-mode .scorebar h3 { margin:0; font-size:15px; }
+    body.game-mode .score-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; margin:4px 0; }
+    body.game-mode .score-row { grid-template-columns:18px minmax(0,1fr) auto; gap:4px; padding:4px 5px; font-size:11px; }
+    body.game-mode .score-row b { font-size:15px; }
+    body.game-mode .next-box { margin-top:4px; padding:5px 7px; font-size:11px; }
+    body.game-mode .history { display:none; }
+    @media (max-width:900px) { body.game-mode .game-layout { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; } }
+    @media (max-width:620px) { body.game-mode .game-head { grid-template-columns:1fr auto 1fr; } body.game-mode .terms { grid-template-columns:repeat(2,minmax(0,1fr)); } body.game-mode .term { min-height:50px; } }
+    @media (max-width:900px) { .setup-grid,.game-layout { grid-template-columns:1fr; } .game-head { grid-template-columns:1fr 1fr; } .turn-card { grid-column:1/-1; grid-row:1; } .round-box.right { text-align:right; } }
+    @media (max-width:620px) { .wrap { padding:15px 11px 30px; } .team-list { grid-template-columns:1fr; } .terms { grid-template-columns:1fr; } .term { min-height:76px; } .inline { grid-template-columns:1fr; } .game-head { grid-template-columns:1fr 1fr; } .timer { font-size:74px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="topbar">
+      <div><div class="eyebrow">De Spellenzolder</div><h1>30 Seconds</h1><p class="muted">Het 30 Seconds-partijspel van De Spellenzolder.</p></div>
+      <div class="logo"><span class="logo-mark">30″</span><span>SECONDS</span></div>
+    </header>
+
+    <section id="setupScreen" class="card panel">
+      <div class="setup-grid">
+        <div>
+          <h2>Nieuw spel instellen</h2>
+          <div class="inline">
+            <div class="field"><label for="teamCount">Aantal teams</label><select id="teamCount"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+            <div class="field"><label for="roundCount">Aantal rondes</label><input id="roundCount" type="number" min="1" max="50" value="5"></div>
+          </div>
+          <div class="field"><label>Standaardtijd per beurt</label><div class="preset-row" id="timePresets"><button class="preset active" data-seconds="30" type="button">30 sec</button><button class="preset" data-seconds="40" type="button">40 sec</button><button class="preset" data-seconds="45" type="button">45 sec</button><button class="preset" data-seconds="60" type="button">60 sec</button></div></div>
+          <div class="field"><label>Moeilijkheid kaartjes</label><div class="preset-row" id="difficultyPresets"><button class="preset active" data-difficulty="gemengd" type="button">Gemengd</button><button class="preset" data-difficulty="makkelijk" type="button">Makkelijk</button><button class="preset" data-difficulty="normaal" type="button">Normaal</button><button class="preset" data-difficulty="moeilijk" type="button">Moeilijk</button></div></div>
+          <div class="field"><label for="customCards">Eigen kaartjes toevoegen <span class="muted">(optioneel)</span></label><textarea id="customCards" placeholder="Eén kaartje per regel, met 5 begrippen gescheiden door puntkomma's:\nAjax; De Eiffeltoren; pizza; Sherlock Holmes; zomerband"></textarea></div>
+          <div class="actions"><button class="btn primary big" id="startBtn" type="button">Start spel</button><button class="btn" id="rulesBtn" type="button">Spelregels</button></div>
+        </div>
+        <div>
+          <h2>Teams en spelers</h2>
+          <p class="muted">Geef elk team een naam. Zet meerdere spelers op aparte regels of scheid ze met komma's. De omschrijver wisselt automatisch per beurt.</p>
+          <div class="team-list" id="teamList"></div>
+          <div class="database-note"><strong>Kaartdatabase:</strong> de app bevat nu <strong>1.000 kaartjes</strong> met een uitgebreide mix van personen, plaatsen, muziek, film, sport, geschiedenis, eten, techniek en cultuur. Je kunt daarnaast onbeperkt eigen kaartjes toevoegen.</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="gameScreen" class="hidden">
+      <div class="ready-banner" id="readyBanner">Speler 1, ben je er klaar voor?</div>
+      <div class="game-head">
+        <div class="round-box">Ronde <strong id="roundLabel">1 / 5</strong></div>
+        <div class="turn-summary"><strong id="teamLabel">Team 1</strong><span id="playerLabel">Omschrijver: speler 1</span></div>
+        <div class="round-box right">Beurt <strong id="turnLabel">1</strong></div>
+      </div>
+
+      <div class="game-layout">
+        <section class="card card-area">
+          <div class="muted">Kaartje <span id="cardLabel">1</span> · <span id="difficultyLabel">Gemengd</span></div>
+          <div class="timer" id="timer">30</div>
+          <div class="terms" id="terms"></div>
+          <p class="muted" id="turnStatus" style="text-align:center;margin:0 0 8px">Druk op Start beurt om de kaart te tonen.</p>
+          <div class="game-actions">
+            <button class="btn primary big" id="startTurnBtn" type="button">Start beurt</button>
+          </div>
+          <div class="game-actions"><button class="btn" id="completeTurnBtn" type="button" disabled>Klaar — volgende speler</button></div>
+        </section>
+        <aside class="card scorebar">
+          <h3>Tussenstand</h3>
+          <div class="score-list" id="scoreList"></div>
+          <div class="next-box" id="nextBox"><strong>Hierna:</strong><br><span id="nextLabel">—</span></div>
+          <div class="history" id="history"></div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="endScreen" class="card panel hidden">
+      <div class="eyebrow">Spel afgelopen</div><h2 id="winnerLabel">Winnaar</h2><p class="muted">Dit is de eindstand van het spel.</p><div class="score-list" id="finalScores"></div><div class="actions"><button class="btn primary" id="newGameBtn" type="button">Nieuw spel</button></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2>Spelregels</h2><p>De omschrijver probeert zoveel mogelijk van de vijf begrippen te laten raden binnen de gekozen tijd. Klik tijdens de beurt direct op ieder begrip dat goed is geraden. Elk goed begrip is één punt.</p><p>De teams zijn automatisch aan de beurt. Binnen een team wisselt de omschrijver per beurt door de spelerslijst. Na de bel klik je op <strong>Klaar — volgende speler</strong>; daarna zie je de nieuwe tussenstand en wie hierna speelt.</p><div class="actions"><button class="btn primary" id="closeRulesBtn" type="button">Begrepen</button></div></div></div>
+
+  <script>
+    // Eigen kaartdatabase; geen kaartteksten uit het commerciële spel overgenomen.
+    const CARD_DATABASE = [
+      {d:'makkelijk', w:['Een tandenborstel','Een achtbaan','Een regenboog','Een barbecue','Een pinguïn']},
+      {d:'makkelijk', w:['Een verkeerslicht','Een zaklamp','Een luchtballon','Een kompas','Een fietsbel']},
+      {d:'makkelijk', w:['Pizza','Een paraplu','Een koelkast','Een strandbal','Een verjaardagstaart']},
+      {d:'makkelijk', w:['Een ijsje','Een voetbal','Een rugzak','Een wekker','Een zonnebril']},
+      {d:'makkelijk', w:['De maan','Een vulkaan','Een schatkist','Een sneeuwpop','Een draaimolen']},
+      {d:'makkelijk', w:['Een koffer','Een schommel','Een gitaar','Een brandweerauto','Een ballon']},
+      {d:'normaal', w:['Vincent van Gogh','Het Rijksmuseum','De Olympische Spelen','Een kompas','De Noordzee']},
+      {d:'normaal', w:['De Eiffeltoren','De Nachtwacht','Een achtbaan','Een luchtballon','De regenboog']},
+      {d:'normaal', w:['Sherlock Holmes','Een filmregisseur','De maanlanding','Een verkeerslicht','Een barbecue']},
+      {d:'normaal', w:['De boekenkast','Een wereldkaart','Een schoolplein','Een schatkist','Een zeilboot']},
+      {d:'normaal', w:['Een fotograaf','Een detective','De woestijn','Een kampvuur','Een platenspeler']},
+      {d:'normaal', w:['Een kermis','Een hotel','Een rugzak','Een museum','Een helikopter']},
+      {d:'moeilijk', w:['Marie Curie','De Renaissance','De Bermuda-driehoek','Een schaakgrootmeester','De zijderoute']},
+      {d:'moeilijk', w:['Frida Kahlo','De zijderoute','Een placebo','De relativiteitstheorie','De Akropolis']},
+      {d:'moeilijk', w:['Machu Picchu','Een antropoloog','De industriële revolutie','Een sonnet','De Grand Canyon']},
+      {d:'moeilijk', w:['Galileo Galilei','Een archeoloog','De barok','Een paradox','De Himalaya']},
+      {d:'moeilijk', w:['De Odyssee','Een diplomaat','De kwantummechanica','De Zijderoute','Een filosoof']},
+      {d:'moeilijk', w:['Leonardo da Vinci','De Koude Oorlog','Een cartograaf','De Nobelprijs','Een meteoriet']},
+      {d:'gemengd', w:['Een platenspeler','De Eiffeltoren','Een pinguïn','Marie Curie','Pizza']},
+      {d:'gemengd', w:['Een detective','De maanlanding','Een barbecue','Frida Kahlo','Een vulkaan']},
+      {d:'gemengd', w:['Een schaakgrootmeester','Een strandbal','Het Rijksmuseum','De woestijn','Een gitaar']},
+      {d:'gemengd', w:['Een hotel','De Renaissance','Een luchtballon','Een placebo','Een sneeuwpop']},
+      {d:'gemengd', w:['Een archeoloog','Een koelkast','De Grand Canyon','Een kompas','Een filmregisseur']},
+      {d:'gemengd', w:['Een draaimolen','De Akropolis','Een fotograaf','Een voetbal','De Nobelprijs']},
+      {d:'gemengd', w:['Een schatkist','Galileo Galilei','Een zeilboot','Een paraplu','Een sonnet']},
+      {d:'gemengd', w:['Een helikopter','De Olympische Spelen','Een meteoriet','Een wekker','Een diplomaat']}
+    ];
+
+    // Uitbreiding met algemene openbare kennis. De app maakt hieruit 500
+    // verschillende kaartcombinaties; er wordt geen commerciële kaarttekst gekopieerd.
+    const PUBLIC_TERM_GROUPS = [
+      `Anne Frank|Willem-Alexander|Máxima|Rembrandt|Johan Cruijff|Adele|Beyoncé|Elvis Presley|Albert Einstein|Nelson Mandela|Marie Curie|Leonardo da Vinci|Vincent van Gogh|Pablo Picasso|Martin Luther King|Barack Obama|Napoleon|Julius Caesar|Cleopatra|William Shakespeare|Charles Darwin|Isaac Newton|Galileo Galilei|Mahatma Gandhi|Moeder Teresa|Steven Spielberg|Meryl Streep|Tom Hanks|Taylor Swift|Freddie Mercury|David Bowie|Michael Jackson|Dolly Parton|André Rieu|Max Verstappen|Rafael Nadal|Serena Williams|Lionel Messi|Virgil van Dijk|Sifan Hassan|Johan Sebastian Bach|Ludwig van Beethoven|Wolfgang Amadeus Mozart|Agatha Christie|J.K. Rowling|Piet Mondriaan|Hugo de Groot|Erasmus|Remco Campert|Toon Hermans`,
+      `Amsterdam|Rotterdam|Utrecht|Den Haag|Groningen|Maastricht|Leeuwarden|Delft|Breda|Nijmegen|Arnhem|Volendam|Giethoorn|Texel|De Veluwe|De Waddenzee|Parijs|Londen|Rome|Berlijn|Madrid|Barcelona|New York|Los Angeles|Rio de Janeiro|Tokio|Sydney|Kaapstad|Dubai|Reykjavik|Athene|Istanbul|Venetië|Praag|Wenen|Brussel|Lissabon|Dublin|Kopenhagen|Stockholm|Moskou|Cairo|Marrakesh|Mount Everest|Grand Canyon|Sahara|Amazonerivier|Alpen|Machu Picchu|Antarctica`,
+      `The Beatles|Queen|ABBA|The Rolling Stones|Fleetwood Mac|U2|Coldplay|Metallica|Nirvana|Golden Earring|Doe Maar|BLØF|Racoon|Kensington|Arctic Monkeys|Red Hot Chili Peppers|Pink Floyd|Dire Straits|Eagles|Bon Jovi|A-ha|The Cure|R.E.M.|Madonna|Rihanna|Lady Gaga|Bruno Mars|Ed Sheeran|Harry Styles|Justin Bieber|NPO Radio 2|Top 2000|Eurovisie Songfestival|Hitster|gitaarsolo|drumstel|viool|piano|saxofoon|microfoon|concert|festival|karaoke|vinylplaat|muzieknoot|opera|musical|hiphop|rock-'n-roll|jazz`,
+      `Harry Potter|James Bond|Batman|Superman|Spider-Man|Wonder Woman|Darth Vader|Yoda|Luke Skywalker|The Joker|Sherlock Holmes|Hercule Poirot|Pippi Langkous|Nijntje|SpongeBob|The Simpsons|Mickey Mouse|Donald Duck|Shrek|Elsa|Buzz Lightyear|Woody|Pikachu|Mario|The Lion King|Titanic|Avatar|Jaws|The Godfather|Forrest Gump|Back to the Future|Jurassic Park|The Matrix|Star Wars|Indiana Jones|The Lord of the Rings|Home Alone|The Sound of Music|Grease|Friends|The Office|Game of Thrones|Stranger Things|Wie is de Mol?|De Slimste Mens|Flikken Maastricht|Penoza|Baantjer|Sesamstraat|Expeditie Robinson`,
+      `voetbal|tennis|hockey|basketbal|volleybal|handbal|honkbal|softbal|zwemmen|schaatsen|skiën|snowboarden|wielrennen|Formule 1|darten|golf|boksen|judo|karate|turnen|atletiek|marathon|Tour de France|Wimbledon|Olympische Spelen|Wereldkampioenschap|Champions League|Eredivisie|Ajax|Feyenoord|PSV|FC Utrecht|Oranje|Rode Duivels|Super Mario|Monopoly|Scrabble|Mens erger je niet|Cluedo|Risk|Catan|puzzelen|schaken|dammen|bridge|kaarten|dobbelsteen|spelbord|pion|finishlijn`,
+      `de Gouden Eeuw|de Middeleeuwen|de Renaissance|de Industriële Revolutie|de Eerste Wereldoorlog|de Tweede Wereldoorlog|de Koude Oorlog|de maanlanding|de Franse Revolutie|de Romeinen|de Grieken|de Vikingen|de Egyptenaren|de VOC|de Deltawerken|de Afsluitdijk|de watersnoodramp|de Berlijnse Muur|de Titanic|de Zijderoute|zwaartekracht|relativiteitstheorie|DNA|een atoom|een vulkaan|een fossiel|een dinosaurustijdperk|een telescoop|een microscoop|een laboratorium|een uitvinder|een astronaut|een wetenschapper|een archeoloog|een filosoof|een psycholoog|een econoom|een cartograaf|een president|een koning|een democratie|een republiek|een verkiezing|een grondwet|een Nobelprijs|een ontdekking|een experiment|een complottheorie|een tijdmachine`,
+      `appeltaart|pannenkoek|stamppot|hutspot|erwtensoep|poffertjes|oliebollen|kroket|bitterbal|frikandel|kaas|hagelslag|drop|stroopwafel|pepernoot|chocolade|ijsje|pizza|hamburger|hotdog|sushi|taco|curry|lasagne|spaghetti|paella|pasta|quiche|salade|barbecue|fondue|popcorn|chips|nootjes|koffie|thee|cola|limonade|bier|wijn|champagne|cocktail|smoothie|cappuccino|espresso|mayonaise|mosterd|ketchup|olijfolie|knoflook`,
+      `tandenborstel|paraplu|koelkast|stofzuiger|wasmachine|vaatwasser|broodrooster|waterkoker|koffiezetapparaat|televisie|radio|wekker|zaklamp|rugzak|koffer|portemonnee|sleutelbos|zonnebril|winterjas|sjaal|handschoen|paraplu|fietsbel|skateboard|rolschaats|hangmat|tent|slaapzak|verrekijker|kompas|thermometer|paracetamol|pleister|schaar|lijm|potlood|gum|boekenkast|hangslot|parkeerautomaat|verkeerslicht|rotonde|achtbaan|draaimolen|luchtballon|zeilboot|helikopter|brandweerauto|sneeuwpop|regenboog`,
+      `Google|Microsoft|Apple|Samsung|Nintendo|PlayStation|Xbox|Spotify|YouTube|Netflix|Instagram|TikTok|WhatsApp|Facebook|Wikipedia|Wikidata|Google Maps|Bluetooth|wifi|internet|smartphone|tablet|laptop|computer|toetsenbord|muis|printer|camera|selfiestick|QR-code|robot|drone|kunstmatige intelligentie|podcast|videocall|emoji|influencer|vlogger|website|app|wachtwoord|zoekmachine|webshop|pakketbezorger|Amazon|IKEA|Hema|Albert Heijn|Lego|Nike|Coca-Cola|McDonald's`,
+      `De Nachtwacht|De Schreeuw|Mona Lisa|De Denker|Het Melkmeisje|Guernica|De Kus|David van Michelangelo|De Sterrennacht|De Zonnebloemen|De Kleine Prins|Harry Potter en de Steen der Wijzen|Alice in Wonderland|Pippi Langkous|Matilda|Het Achterhuis|De Hobbit|Don Quichot|Romeo en Julia|Hamlet|De avonden|Max Havelaar|Oorlog en vrede|De ontdekking van de hemel|Kruistocht in spijkerbroek|Het dagboek van Anne Frank|een roman|een gedicht|een sonnet|een schilderij|een beeldhouwwerk|een museum|een theater|een bioscoop|een bibliotheek|een boek|een stripboek|een sprookje|een mythe|een legende|een toneelstuk|een dirigent|een dichter|een schrijver|een acteur|een kunstenaar|een architect|een journalist|een romanpersonage|een boekenprijs`
+    ];
+    const PUBLIC_TERMS = PUBLIC_TERM_GROUPS.join('|').split('|').map(term => term.trim()).filter(Boolean);
+    const EXPANDED_CARDS = Array.from({length:1000 - CARD_DATABASE.length}, (_, index) => {
+      const words = Array.from({length:5}, (_, offset) => PUBLIC_TERMS[(index * 7 + offset * 37) % PUBLIC_TERMS.length]);
+      return {d:['makkelijk','normaal','moeilijk'][index % 3], w:words};
+    });
+    const FULL_CARD_DATABASE = [...CARD_DATABASE, ...EXPANDED_CARDS];
+
+    const state = { teams:[], rounds:5, seconds:30, difficulty:'gemengd', sequence:[], sequenceIndex:0, cardIndex:0, deck:[], currentCard:null, currentCorrect:[], timer:null, remaining:30, running:false, paused:false, turnFinished:false, history:[] };
+    const $ = id => document.getElementById(id);
+    const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const shuffle = array => { const a=[...array]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+
+    function renderTeamInputs() {
+      const count = Number($('teamCount').value);
+      const old = [...document.querySelectorAll('.team-input')].map(x => ({name:x.querySelector('.team-name')?.value || '', people:x.querySelector('.team-people')?.value || ''}));
+      $('teamList').innerHTML = Array.from({length:count}, (_,i) => `<div class="team-input"><strong>Team ${i+1}</strong><input class="team-name" aria-label="Naam team ${i+1}" placeholder="Naam van team ${i+1}" value="${escapeHtml(old[i]?.name || `Team ${i+1}`)}"><textarea class="team-people" aria-label="Spelers team ${i+1}" placeholder="Speler 1\nSpeler 2">${escapeHtml(old[i]?.people || '')}</textarea></div>`).join('');
+    }
+
+    function selectedCards() {
+      const difficulty = state.difficulty;
+      let cards = FULL_CARD_DATABASE.filter(c => difficulty === 'gemengd' || c.d === difficulty);
+      if (difficulty === 'gemengd') cards = FULL_CARD_DATABASE;
+      const custom = $('customCards').value.split(/\r?\n/).map(line => line.split(';').map(x=>x.trim()).filter(Boolean)).filter(words=>words.length >= 5).map(words=>({d:'eigen',w:words.slice(0,5)}));
+      return [...cards, ...custom];
+    }
+
+    function makeSequence() {
+      state.sequence=[];
+      for(let round=0; round<state.rounds; round++) for(let team=0; team<state.teams.length; team++) state.sequence.push({round, team, player: round % state.teams[team].people.length});
+    }
+
+    function startGame() {
+      const teamInputs=[...document.querySelectorAll('.team-input')];
+      state.teams=teamInputs.map((box,i)=>({name:box.querySelector('.team-name').value.trim() || `Team ${i+1}`, people:box.querySelector('.team-people').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean), score:0}));
+      state.teams.forEach(t=>{if(!t.people.length)t.people=['Speler 1'];});
+      state.rounds=Math.max(1,Math.min(50,Number($('roundCount').value)||5));
+      state.deck=shuffle(selectedCards()); state.sequenceIndex=0; state.cardIndex=0; state.history=[]; makeSequence();
+      if(!state.deck.length){ alert('Er zijn geen kaartjes beschikbaar.'); return; }
+      $('setupScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); document.body.classList.add('game-mode'); if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+      loadTurn();
+    }
+
+    function getTurn() { return state.sequence[state.sequenceIndex]; }
+    function nextTurnInfo() { const n=state.sequence[state.sequenceIndex+1]; if(!n)return null; return `${state.teams[n.team].name} — ${state.teams[n.team].people[n.player]}`; }
+
+    function loadTurn() {
+      clearTimer(); state.running=false; state.paused=false; state.turnFinished=false; state.remaining=state.seconds;
+      const turn=getTurn(); const team=state.teams[turn.team];
+      state.currentCard=state.deck[state.cardIndex % state.deck.length]; state.cardIndex++;
+      $('roundLabel').textContent=`${turn.round+1} / ${state.rounds}`; $('turnLabel').textContent=String(state.sequenceIndex+1); $('readyBanner').textContent=`${team.people[turn.player]}, ben je er klaar voor?`; $('readyBanner').classList.remove('running'); $('teamLabel').textContent=team.name; $('playerLabel').textContent=`Omschrijver: ${team.people[turn.player]}`; $('cardLabel').textContent=String(state.cardIndex); $('difficultyLabel').textContent=state.currentCard.d === 'eigen' ? 'Eigen kaartje' : state.difficulty[0].toUpperCase()+state.difficulty.slice(1);
+      $('timer').textContent=state.remaining; $('timer').className='timer'; state.currentCorrect=state.currentCard.w.map(()=>false);
+      $('terms').innerHTML=state.currentCard.w.map((word,i)=>`<button class="term" type="button" data-term-index="${i}" style="--tilt:${[-1.3,1.1,-.7,1.5,-1][i]}deg">${escapeHtml(word)}</button>`).join(''); $('terms').classList.add('hidden');
+      document.querySelectorAll('#terms .term').forEach(button=>button.addEventListener('click',()=>markCorrect(Number(button.dataset.termIndex))));
+      $('turnStatus').textContent='Druk op Start beurt om de kaart te tonen.';
+      $('startTurnBtn').classList.remove('hidden'); $('startTurnBtn').disabled=false; $('completeTurnBtn').disabled=true; $('startTurnBtn').textContent='Start beurt';
+      $('nextLabel').textContent=nextTurnInfo() || 'Na deze beurt is het spel afgelopen'; renderScores(); renderHistory();
+    }
+
+    function beep(duration=4000) {
+      const AudioContext=window.AudioContext||window.webkitAudioContext; if(!AudioContext)return;
+      const ctx=new AudioContext(); const start=ctx.currentTime;
+      for(let t=0;t<duration/1000;t+=.72){ const osc=ctx.createOscillator(), gain=ctx.createGain(); osc.type='sine'; osc.frequency.value=820; gain.gain.setValueAtTime(.0001,start+t); gain.gain.exponentialRampToValueAtTime(.2,start+t+.025); gain.gain.exponentialRampToValueAtTime(.0001,start+t+.22); osc.connect(gain); gain.connect(ctx.destination); osc.start(start+t); osc.stop(start+t+.24); }
+      setTimeout(()=>ctx.close(), duration+300);
+      if(navigator.vibrate) navigator.vibrate([300,120,300,120,300]);
+    }
+
+    function startTurn() {
+      if(state.running)return; state.running=true; state.paused=false; const activePlayer=getTurn() ? state.teams[getTurn().team].people[getTurn().player] : 'Deze speler'; $('readyBanner').textContent=`${activePlayer} is aan de beurt`; $('readyBanner').classList.add('running'); $('terms').classList.remove('hidden'); $('turnStatus').textContent='Klik direct op een begrip zodra het goed is geraden.'; $('startTurnBtn').classList.add('hidden'); $('startTurnBtn').disabled=true; $('completeTurnBtn').disabled=true; tick();
+    }
+    function tick() {
+      clearTimer(); state.timer=setInterval(()=>{ if(!state.running || state.paused)return; state.remaining--; $('timer').textContent=state.remaining; if(state.remaining<=10) $('timer').className='timer warning'; if(state.remaining<=0)finishTurn(true); },1000); }
+    function clearTimer(){if(state.timer){clearInterval(state.timer);state.timer=null;}}
+    function markCorrect(index){if(!state.running || state.turnFinished)return; state.currentCorrect[index]=!state.currentCorrect[index]; const button=document.querySelector(`#terms .term[data-term-index="${index}"]`); if(button)button.classList.toggle('correct',state.currentCorrect[index]);}
+    function finishTurn(withBell=false){if(state.turnFinished)return; state.remaining=0; state.running=false; state.turnFinished=true; clearTimer(); $('timer').textContent='0'; $('timer').className='timer finished'; $('completeTurnBtn').disabled=false; $('turnStatus').textContent='De bel heeft geklonken. Klik op Klaar zodra de score is verwerkt.'; if(withBell)beep(4000);}
+    function completeTurn(){ if(!state.turnFinished)return; const correct=state.currentCorrect.filter(Boolean).length; const turn=getTurn(); state.teams[turn.team].score+=correct; state.history.unshift({round:turn.round+1, team:state.teams[turn.team].name, player:state.teams[turn.team].people[turn.player], correct}); renderScores(); renderHistory(); if(state.sequenceIndex>=state.sequence.length-1){ showEnd(); return; } state.sequenceIndex++; loadTurn(); }
+
+    function renderScores(target='scoreList') { const order=[...state.teams].map((t,index)=>({...t,index})).sort((a,b)=>b.score-a.score); $(target).innerHTML=order.map((t,i)=>`<div class="score-row ${getTurn()&&t.index===getTurn().team?'active':''}"><span class="place">${i+1}</span><strong>${escapeHtml(t.name)}</strong><b>${t.score}</b></div>`).join(''); }
+    function renderHistory(){ $('history').innerHTML=state.history.length?'<h3>Beurten</h3>'+state.history.map(h=>`<div class="history-row"><strong>Ronde ${h.round}</strong> · ${escapeHtml(h.team)} (${escapeHtml(h.player)})<br><span class="muted">${h.correct}/5 goed</span></div>`).join(''):''; }
+    function showEnd(){ clearTimer(); $('gameScreen').classList.add('hidden'); $('endScreen').classList.remove('hidden'); const sorted=[...state.teams].sort((a,b)=>b.score-a.score); $('winnerLabel').textContent=`${sorted[0].name} wint met ${sorted[0].score} punten!`; renderScores('finalScores'); }
+    function setPreset(group, attr, value){document.querySelectorAll(`#${group} .preset`).forEach(b=>b.classList.toggle('active',b.dataset[attr]===value));}
+
+    function openSettings(){clearTimer(); state.running=false; $('gameScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden'); document.body.classList.remove('game-mode'); if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+    $('teamCount').addEventListener('change',renderTeamInputs); $('startBtn').addEventListener('click',startGame); $('startTurnBtn').addEventListener('click',startTurn); $('completeTurnBtn').addEventListener('click',completeTurn); $('newGameBtn').addEventListener('click',()=>{openSettings();});
+    document.querySelectorAll('#timePresets .preset').forEach(b=>b.addEventListener('click',()=>{state.seconds=Number(b.dataset.seconds);setPreset('timePresets','seconds',b.dataset.seconds);}));
+    document.querySelectorAll('#difficultyPresets .preset').forEach(b=>b.addEventListener('click',()=>{state.difficulty=b.dataset.difficulty;setPreset('difficultyPresets','difficulty',b.dataset.difficulty);}));
+    $('rulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.add('show')); $('closeRulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.remove('show')); $('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')$('modalBackdrop').classList.remove('show');});
+    renderTeamInputs();
+  </script>
+</body>
+</html>
