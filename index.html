@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="30 Seconds" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png" />
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
   <title>30 Seconds – De Spellenzolder</title>
   <style>
     :root {
@@ -124,6 +124,10 @@
     .modal-backdrop.show { display:flex; }
     .modal { width:min(600px,100%); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:21px; box-shadow:var(--shadow); }
     .modal p { color:var(--muted); margin:8px 0; }
+    .install-modal { text-align:center; }
+    .install-modal-icon { width:76px; height:76px; margin:0 auto 10px; border-radius:21px; box-shadow:0 10px 24px rgba(0,0,0,.24); }
+    .install-modal-icon img { display:block; width:100%; height:100%; border-radius:inherit; }
+    .install-modal .actions { justify-content:center; }
     body.game-mode #gameScreen { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
     body.game-mode .ready-banner { flex:none; margin-bottom:6px; padding:8px 10px; font-size:clamp(20px,5vw,36px); }
     body.game-mode .game-head { flex:none; grid-template-columns:1fr auto 1fr; gap:8px; margin-bottom:6px; }
@@ -155,12 +159,12 @@
   <main class="wrap">
     <header class="topbar">
       <div><div class="eyebrow">De Spellenzolder</div><h1>30 Seconds</h1><p class="muted">Het 30 Seconds-partijspel van De Spellenzolder.</p></div>
-      <div class="logo"><img class="logo-mark" src="icons/icon-192.png" alt="30 Seconds logo"><span>SECONDS</span></div>
+      <div class="logo"><img class="logo-mark" src="icon-192.png" alt="30 Seconds logo"><span>SECONDS</span></div>
     </header>
 
     <section id="setupScreen" class="card panel">
       <div class="app-install">
-        <img src="icons/icon-192.png" alt="App-logo">
+        <img src="icon-192.png" alt="App-logo">
         <div class="app-install-copy"><strong>Ook als app op je telefoon</strong><span>Open het browsermenu en kies ‘Installeren’ of ‘Toevoegen aan startscherm’.</span></div>
         <button class="btn primary hidden" id="installBtn" type="button">Installeer</button>
       </div>
@@ -219,6 +223,7 @@
   </main>
 
   <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2>Spelregels</h2><p>De omschrijver probeert zoveel mogelijk van de vijf begrippen te laten raden binnen de gekozen tijd. Klik tijdens de beurt direct op ieder begrip dat goed is geraden. Elk goed begrip is één punt.</p><p>De teams zijn automatisch aan de beurt. Binnen een team wisselt de omschrijver per beurt door de spelerslijst. Na de bel klik je op <strong>Klaar — volgende speler</strong>; daarna zie je de nieuwe tussenstand en wie hierna speelt.</p><div class="actions"><button class="btn primary" id="closeRulesBtn" type="button">Begrepen</button></div></div></div>
+  <div class="modal-backdrop" id="installPromptBackdrop"><div class="modal install-modal"><div class="install-modal-icon"><img src="icon-192.png" alt="30 Seconds"></div><div class="eyebrow">De Spellenzolder</div><h2>30 Seconds installeren?</h2><p>Installeer het spel als app op je telefoon. Daarna opent het beeldvullend vanaf je startscherm.</p><div class="actions"><button class="btn primary big" id="installPromptBtn" type="button">Installeer app</button><button class="btn" id="installLaterBtn" type="button">Nu niet</button></div><p class="muted hidden" id="installHelp">Deze browser kan de app niet direct installeren. Open de pagina in Chrome en kies daar via de drie puntjes voor <strong>App installeren</strong> of <strong>Toevoegen aan startscherm</strong>.</p></div></div>
 
   <script>
     // Eigen kaartdatabase; geen kaartteksten uit het commerciële spel overgenomen.
@@ -347,6 +352,11 @@
     function setPreset(group, attr, value){document.querySelectorAll(`#${group} .preset`).forEach(b=>b.classList.toggle('active',b.dataset[attr]===value));}
 
     let deferredInstallPrompt = null;
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+    function showInstallPrompt() {
+      if (isStandalone()) return;
+      setTimeout(() => $('installPromptBackdrop').classList.add('show'), 900);
+    }
     function setupInstall() {
       if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
       window.addEventListener('beforeinstallprompt', event => {
@@ -368,6 +378,24 @@
         deferredInstallPrompt = null;
         $('installBtn').classList.add('hidden');
       });
+      $('installPromptBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) {
+          $('installPromptBtn').textContent = 'Open in Chrome';
+          $('installHelp').textContent = 'Deze browser geeft geen installatieprompt door. Open de app in Chrome en kies daar voor App installeren.';
+          $('installHelp').classList.remove('hidden');
+          if (/Android/i.test(navigator.userAgent)) {
+            const target = `${location.host}${location.pathname}${location.search}`;
+            setTimeout(() => { location.href = `intent://${target}#Intent;scheme=https;package=com.android.chrome;end`; }, 250);
+          }
+          return;
+        }
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice.outcome === 'accepted') $('installPromptBackdrop').classList.remove('show');
+      });
+      $('installLaterBtn').addEventListener('click', () => $('installPromptBackdrop').classList.remove('show'));
+      showInstallPrompt();
     }
 
     function openSettings(){clearTimer(); state.running=false; $('gameScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden'); document.body.classList.remove('game-mode'); if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
