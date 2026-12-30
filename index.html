@@ -84,13 +84,12 @@
     .timer.finished { color:var(--red); }
     .game-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:16px; }
     .card-area { padding:18px; }
-    .terms { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin:12px 0 16px; }
-    .term { min-height:130px; display:flex; align-items:center; justify-content:center; text-align:center; padding:11px; color:#101824; background:#fff8df; border:4px solid var(--yellow); border-radius:13px; font-size:clamp(14px,2.1vw,21px); font-weight:950; transform:rotate(var(--tilt)); }
+    .terms { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin:6px 0; }
+    .term { min-height:44px; display:grid; place-items:center; text-align:center; overflow-wrap:anywhere; padding:6px; color:#101824; background:#fff8df; border:3px solid var(--yellow); border-radius:13px; font-size:clamp(14px,2.4vw,18px); font-weight:950; line-height:1.2; }
     .term:nth-child(2n) { background:#e9f4ff; border-color:var(--blue); }
     .term:nth-child(3n) { background:#f1eaff; border-color:#a88cff; }
-    .term { cursor:pointer; transition:transform .12s ease, box-shadow .12s ease, opacity .12s ease; }
-    .term:hover { transform:translateY(-3px) rotate(var(--tilt)); }
-    .term.correct { box-shadow:0 0 0 5px var(--green); opacity:.92; }
+    .term { transition:border-color .12s ease, box-shadow .12s ease, opacity .12s ease; }
+    .terms .term.correct { border-color:var(--green); box-shadow:inset 0 0 0 2px var(--green); opacity:.92; }
     .term.incorrect { box-shadow:0 0 0 5px var(--red); opacity:.7; }
     .term-result { display:flex; justify-content:center; gap:10px; margin:8px 0 0; color:var(--muted); font-size:13px; }
     .term-result label { display:flex; align-items:center; gap:6px; margin:0; color:var(--text); cursor:pointer; }
@@ -114,23 +113,23 @@
     .ready-banner.running { color:#081b16; border-color:var(--green); background:var(--green); }
     body.game-mode .topbar { display:none; }
     body.game-mode { overflow-x:hidden; }
-    body.game-mode .wrap { max-width:none; min-height:100dvh; padding:10px 12px 24px; }
+    body.game-mode .wrap { max-width:none; height:100dvh; padding:8px 12px; }
     .modal-backdrop { display:none; position:fixed; z-index:20; inset:0; align-items:center; justify-content:center; background:rgba(0,0,0,.75); padding:18px; }
     .modal-backdrop.show { display:flex; }
     .modal { width:min(600px,100%); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:21px; box-shadow:var(--shadow); }
     .modal p { color:var(--muted); margin:8px 0; }
-    body.game-mode #gameScreen { height:100dvh; display:flex; flex-direction:column; overflow:hidden; }
+    body.game-mode #gameScreen { height:100%; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
     body.game-mode .ready-banner { flex:none; margin-bottom:6px; padding:8px 10px; font-size:clamp(20px,5vw,36px); }
     body.game-mode .game-head { flex:none; grid-template-columns:1fr auto 1fr; gap:8px; margin-bottom:6px; }
     .turn-summary { text-align:center; min-width:0; }
     .turn-summary strong { display:block; font-size:clamp(18px,3vw,27px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .turn-summary span { display:block; color:var(--yellow); font-size:12px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    body.game-mode .game-layout { flex:1; min-height:0; gap:8px; }
+    body.game-mode .game-layout { flex:1; min-height:0; gap:8px; overflow:auto; }
     body.game-mode .card-area { min-height:0; padding:9px; }
     body.game-mode .timer { padding:4px 8px; font-size:clamp(52px,10vw,86px); }
-    body.game-mode .terms { gap:6px; margin:6px 0; }
-    body.game-mode .term { min-height:52px; padding:6px; border-width:3px; font-size:clamp(13px,2.4vw,18px); }
     body.game-mode .game-actions { gap:5px; margin:4px 0; }
+    body.game-mode .game-actions:has(> button.hidden),
+    body.game-mode .game-actions:has(> #completeTurnBtn:disabled) { display:none; }
     body.game-mode .btn.big { padding:9px 14px; font-size:15px; }
     body.game-mode #turnStatus { margin:2px 0 4px !important; font-size:11px; }
     body.game-mode .scorebar { min-height:0; padding:8px; }
@@ -140,10 +139,17 @@
     body.game-mode .score-row b { font-size:15px; }
     body.game-mode .next-box { margin-top:4px; padding:5px 7px; font-size:11px; }
     body.game-mode .history { display:none; }
-    @media (max-width:900px) { body.game-mode .game-layout { grid-template-columns:1fr; grid-template-rows:minmax(0,1fr) auto; } }
-    @media (max-width:620px) { body.game-mode .game-head { grid-template-columns:1fr auto 1fr; } body.game-mode .terms { grid-template-columns:repeat(2,minmax(0,1fr)); } body.game-mode .term { min-height:50px; } }
+    @media (max-width:900px) { body.game-mode .game-layout { grid-template-columns:1fr; grid-template-rows:minmax(min-content,1fr) auto; } }
+    @media (max-height:680px) {
+      body.game-mode .timer { font-size:clamp(42px,8dvh,60px); }
+      body.game-mode .timer.finished { font-size:32px; }
+      body.game-mode .terms { gap:4px; }
+      body.game-mode .card-area, body.game-mode .scorebar { padding:6px; }
+      body.game-mode .next-box br { display:none; }
+      body.game-mode .next-box strong { margin-inline-end:.4em; }
+    }
     @media (max-width:900px) { .setup-grid,.game-layout { grid-template-columns:1fr; } .game-head { grid-template-columns:1fr 1fr; } .turn-card { grid-column:1/-1; grid-row:1; } .round-box.right { text-align:right; } }
-    @media (max-width:620px) { .wrap { padding:15px 11px 30px; } .team-list { grid-template-columns:1fr; } .terms { grid-template-columns:1fr; } .term { min-height:76px; } .inline { grid-template-columns:1fr; } .game-head { grid-template-columns:1fr 1fr; } .timer { font-size:74px; } }
+    @media (max-width:620px) { .wrap { padding:15px 11px 30px; } .team-list { grid-template-columns:1fr; } .inline { grid-template-columns:1fr; } .game-head { grid-template-columns:1fr 1fr; } .timer { font-size:74px; } }
   </style>
 </head>
 <body>
@@ -479,7 +485,7 @@
       unlockTimerAudio();
       const words = drawCard(state.vocabulary);
       state.currentCorrect = words.map(() => false);
-      $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}" style="--tilt:${[-1.3,1.1,-.7,1.5,-1][i]}deg">${escapeHtml(word)}</button>`).join('');
+      $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}">${escapeHtml(word)}</button>`).join('');
       document.querySelectorAll('#terms .term').forEach(button => button.addEventListener('click', () => markCorrect(Number(button.dataset.termIndex))));
       state.running=true; state.paused=false; const activePlayer=getTurn() ? state.teams[getTurn().team].people[getTurn().player] : 'Deze speler'; $('readyBanner').textContent=`${activePlayer} is aan de beurt`; $('readyBanner').classList.add('running'); $('terms').classList.remove('hidden'); $('turnStatus').textContent='Klik direct op een begrip zodra het goed is geraden.'; $('startTurnBtn').classList.add('hidden'); $('startTurnBtn').disabled=true; $('completeTurnBtn').disabled=true; tick();
     }
