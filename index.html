@@ -163,14 +163,14 @@
           </div>
           <div class="field"><label>Standaardtijd per beurt</label><div class="preset-row" id="timePresets"><button class="preset active" data-seconds="30" type="button">30 sec</button><button class="preset" data-seconds="40" type="button">40 sec</button><button class="preset" data-seconds="45" type="button">45 sec</button><button class="preset" data-seconds="60" type="button">60 sec</button></div></div>
           <div class="field"><label>Moeilijkheid kaartjes</label><div class="preset-row" id="difficultyPresets"><button class="preset active" data-difficulty="gemengd" type="button">Gemengd</button><button class="preset" data-difficulty="makkelijk" type="button">Makkelijk</button><button class="preset" data-difficulty="normaal" type="button">Normaal</button><button class="preset" data-difficulty="moeilijk" type="button">Moeilijk</button></div></div>
-          <div class="field"><label for="customCards">Eigen kaartjes toevoegen <span class="muted">(optioneel)</span></label><textarea id="customCards" placeholder="Eén kaartje per regel, met 5 begrippen gescheiden door puntkomma's:\nAjax; De Eiffeltoren; pizza; Sherlock Holmes; zomerband"></textarea></div>
+          <div class="field"><label for="customCards">Eigen begrippen toevoegen <span class="muted">(optioneel)</span></label><textarea id="customCards" placeholder="Scheid begrippen met puntkomma's of zet ze op aparte regels."></textarea></div>
           <div class="actions"><button class="btn primary big" id="startBtn" type="button">Start spel</button><button class="btn" id="rulesBtn" type="button">Spelregels</button></div>
         </div>
         <div>
           <h2>Teams en spelers</h2>
           <p class="muted">Geef elk team een naam. Zet meerdere spelers op aparte regels of scheid ze met komma's. De omschrijver wisselt automatisch per beurt.</p>
           <div class="team-list" id="teamList"></div>
-          <div class="database-note"><strong>Kaartdatabase:</strong> de app bevat nu <strong>1.000 kaartjes</strong> met een uitgebreide mix van personen, plaatsen, muziek, film, sport, geschiedenis, eten, techniek en cultuur. Je kunt daarnaast onbeperkt eigen kaartjes toevoegen.</div>
+          <div class="database-note"><strong>2.000 unieke kaartcombinaties.</strong> Een begrip komt per moeilijkheid pas terug als alle begrippen aan bod zijn geweest. Dit apparaat onthoudt de voorraad tussen potjes.</div>
         </div>
       </div>
     </section>
@@ -241,8 +241,7 @@
       {d:'gemengd', w:['Een helikopter','De Olympische Spelen','Een meteoriet','Een wekker','Een diplomaat']}
     ];
 
-    // Uitbreiding met algemene openbare kennis. De app maakt hieruit 500
-    // verschillende kaartcombinaties; er wordt geen commerciële kaarttekst gekopieerd.
+    // Algemene openbare begrippen uit de eerdere editie.
     const PUBLIC_TERM_GROUPS = [
       `Anne Frank|Willem-Alexander|Máxima|Rembrandt|Johan Cruijff|Adele|Beyoncé|Elvis Presley|Albert Einstein|Nelson Mandela|Marie Curie|Leonardo da Vinci|Vincent van Gogh|Pablo Picasso|Martin Luther King|Barack Obama|Napoleon|Julius Caesar|Cleopatra|William Shakespeare|Charles Darwin|Isaac Newton|Galileo Galilei|Mahatma Gandhi|Moeder Teresa|Steven Spielberg|Meryl Streep|Tom Hanks|Taylor Swift|Freddie Mercury|David Bowie|Michael Jackson|Dolly Parton|André Rieu|Max Verstappen|Rafael Nadal|Serena Williams|Lionel Messi|Virgil van Dijk|Sifan Hassan|Johan Sebastian Bach|Ludwig van Beethoven|Wolfgang Amadeus Mozart|Agatha Christie|J.K. Rowling|Piet Mondriaan|Hugo de Groot|Erasmus|Remco Campert|Toon Hermans`,
       `Amsterdam|Rotterdam|Utrecht|Den Haag|Groningen|Maastricht|Leeuwarden|Delft|Breda|Nijmegen|Arnhem|Volendam|Giethoorn|Texel|De Veluwe|De Waddenzee|Parijs|Londen|Rome|Berlijn|Madrid|Barcelona|New York|Los Angeles|Rio de Janeiro|Tokio|Sydney|Kaapstad|Dubai|Reykjavik|Athene|Istanbul|Venetië|Praag|Wenen|Brussel|Lissabon|Dublin|Kopenhagen|Stockholm|Moskou|Cairo|Marrakesh|Mount Everest|Grand Canyon|Sahara|Amazonerivier|Alpen|Machu Picchu|Antarctica`,
@@ -260,9 +259,75 @@
       const words = Array.from({length:5}, (_, offset) => PUBLIC_TERMS[(index * 7 + offset * 37) % PUBLIC_TERMS.length]);
       return {d:['makkelijk','normaal','moeilijk'][index % 3], w:words};
     });
-    const FULL_CARD_DATABASE = [...CARD_DATABASE, ...EXPANDED_CARDS];
+    const EXTRA_TERM_GROUPS = {
+      makkelijk: [
+        `watermeloen|aardbei|banaan|appelmoes|komkommer|bloemkool|waterijsje|toetje|suikerspin|muffin|bagel|krentenbol|beschuit|eierkoek|frietje|jus d’orange|slagroom|pindakaas|jam|kauwgom|muntje|paprika|avocado|citroen|ananas|notenkraker|spiegelei|lepel|spatel|vergiet`,
+        `dolfijn|olifant|giraffe|nijlpaard|kangoeroe|papegaai|schildpad|stekelvarken|eekhoorn|krokodil|koala|bidsprinkhaan|vlinder|lieveheersbeestje|slak|mier|goudvis|hamster|konijn|goochelaar|tandarts|kapper|tuinman|postbode|DJ|scheidsrechter|vuurtoren|zandkasteel|speeltuin|kinderboerderij`,
+        `slippers|pantoffels|badjas|haarborstel|spiegel|kruiwagen|gieter|plantenpot|bezem|dweil|afstandsbediening|badkuip|slaapmasker|kurkentrekker|theedoek|flesopener|peperstrooier|eierdopje|sneeuwvlok|zeepbel|waterpistool|vlieger|jojo|springtouw|knikker|bellenblaas|speelgoedtrein|pluchen beer|kralenketting|knutselpapier`,
+        `gordijn|deurbel|hangbrug|vuurtje stoken|duikbril|zwemband|puzzelstukje|plasregen|zonsopgang|donder|bliksem|kampioen|medaille|rode kaart|het scorebord|handdoek|afwasborstel|fietspomp|sporttas|lantaarnpaal|kinderwagen|roltrap|draaideur|brievenbus|trommel|tam-tam|tamboerijn|hoelahoep|zweefmolen|springkussen`
+      ],
+      normaal: [
+        `Koninginnedag|Sinterklaasjournaal|De Luizenmoeder|Heel Holland Bakt|Boer zoekt Vrouw|De Wereld Draait Door|Bassie en Adriaan|Hendrik Groen|Freek Vonk|Jochem Myjer|André van Duin|Herman van Veen|Karin Bloemen|Armin van Buuren|Tiësto|Davina Michelle|Suzan & Freek|Anouk|Duncan Laurence|K3|Krezip|Marco Borsato|Spice Girls|Daft Punk|Green Day|Bruce Springsteen|Prince|Phil Collins|Céline Dion|Paul McCartney`,
+        `Usain Bolt|Simone Biles|Roger Federer|Dafne Schippers|Ireen Wüst|Sven Kramer|Femke Bol|Ranomi Kromowidjojo|Niki Lauda|Lewis Hamilton|Zandvoort|Roland Garros|Silverstone|De Kuip|Johan Cruijff ArenA|Elfstedentocht|Amstel Gold Race|Giro d’Italia|Vuelta|Le Mans|Super Bowl|Tour de France Femmes|BMX|triatlon|wielerbaan|estafette|fotofinish|sprintklassement|hattrick|klimwand`,
+        `Kinderdijk|Keukenhof|De Zaanse Schans|Euromast|Binnenhof|Paleis op de Dam|Nieuwe Hollandse Waterlinie|De Biesbosch|Oosterscheldekering|Markermeer|Sint-Pietersberg|Schiphol|Haagse Markt|Scheveningen|Achterhoek|Oerol|Lowlands|Pinkpop|North Sea Jazz|San Sebastian|Porto|Bologna|Krakau|Ljubljana|Edinburgh|Manchester|Vancouver|Buenos Aires|Nairobi|Singapore`,
+        `The Truman Show|E.T.|Good Will Hunting|Toy Story|Ratatouille|Kung Fu Panda|Finding Nemo|The Incredibles|Up|Inside Out|Pocahontas|Belle en het Beest|De Gelaarsde Kat|Kuifje|Obelix|Lucky Luke|Donald Duck Weekblad|Guus Geluk|Knabbel en Babbel|Paddington|Inspector Gadget|Kermit de Kikker|Homer Simpson|Merlijn de Tovenaar|biljartkeu|bowlingbaan|jeu de boules|pingpongtafel|glas-in-lood|oudejaarsconference`
+      ],
+      moeilijk: [
+        `Hypatia|Ada Lovelace|Alan Turing|Katherine Johnson|Srinivasa Ramanujan|Emmy Noether|Rosalind Franklin|Jane Goodall|Rachel Carson|Antonie van Leeuwenhoek|Christiaan Huygens|Baruch Spinoza|Hannah Arendt|Simone de Beauvoir|René Descartes|Aristoteles|Confucius|Ibn Battuta|Gerardus Mercator|Maria Sibylla Merian|Johannes Vermeer|Gerrit Rietveld|M.C. Escher|Cecilia Payne-Gaposchkin|Gustav Klimt|Banksy|Yayoi Kusama|Sandro Botticelli|Caravaggio|Edward Hopper`,
+        `Magna Carta|Vrede van Münster|Bataafse Republiek|Beleg van Leiden|Slag bij Waterloo|Conferentie van Jalta|Val van Constantinopel|Code van Hammurabi|Hanzeverbond|Spaanse Armada|De Reformatie|Verdrag van Versailles|Meiji-restauratie|Cubacrisis|Praagse Lente|Anjerrevolutie|Fluwelen Revolutie|Dertigjarige Oorlog|Verlichting|Arabische Lente|IJzeren Gordijn|Metternich|Carthago|Petra|Angkor Wat|Paaseiland|Timbuktu|Alhambra|Delphi|Moai`,
+        `supernova|neutronenster|exoplaneet|zonsverduistering|maanverduistering|heliocentrisme|tektonische platen|Schrödingers kat|dopplereffect|geleider|resonantie|kernfusie|zwart gat|evenaar|gletsjerspleet|getijdenenergie|ohm|lichtjaar|meridiaan|ecliptica|fotosynthese|mitochondriën|permafrost|biodiversiteit|symbiose|celmembraan|chlorofyl|Archaeopteryx|algoritme|fractal`,
+        `Het meisje met de parel|Het Lam Gods|Watersnoodramp van 1916|Las Meninas|De Geboorte van Venus|Het laatste avondmaal|Campbell’s Soup Cans|De Tuin der Lusten|Metamorfosen|De goddelijke komedie|Honderd jaar eenzaamheid|Dubliners|De Naam van de Roos|Fahrenheit 451|De vreemdeling|Waiting for Godot|De ondraaglijke lichtheid van het bestaan|De meester en Margarita|Kroniek van een aangekondigde dood|Hersenschimmen|De aanslag|Karakter|Het verdriet van België|Het diner|Piccolo|basso continuo|grand jeté|fuga|palindroom|enjambement`
+      ]
+    };
 
-    const state = { teams:[], rounds:5, seconds:30, difficulty:'gemengd', sequence:[], sequenceIndex:0, cardIndex:0, deck:[], currentCard:null, currentCorrect:[], timer:null, remaining:30, running:false, paused:false, turnFinished:false, history:[] };
+    function conceptKey(word) {
+      return word.normalize('NFKC').toLocaleLowerCase('nl').trim()
+        .replace(/[’‘]/g, "'").replace(/\s+/g, ' ').replace(/^(de|het|een) /, '');
+    }
+
+    function buildCardDatabase() {
+      const cards = [];
+      const combinations = new Set();
+      const familiar = Object.fromEntries(Object.keys(EXTRA_TERM_GROUPS).map(level => [level, new Map()]));
+      function addCard(card) {
+        const key = JSON.stringify(card.w.map(conceptKey).sort());
+        if (combinations.has(key)) return;
+        combinations.add(key);
+        cards.push(card);
+        const pool = familiar[card.d];
+        if (pool) for (const word of card.w) pool.set(conceptKey(word), word);
+      }
+
+      for (const card of [...CARD_DATABASE, ...EXPANDED_CARDS]) addCard(card);
+      const originalCount = cards.length;
+      const levels = Object.keys(EXTRA_TERM_GROUPS);
+      const extra = Object.fromEntries(levels.map(level => [level, EXTRA_TERM_GROUPS[level].join('|').split('|')]));
+      const pools = Object.fromEntries(levels.map(level => [level, [...familiar[level].values(), ...extra[level]]]));
+      let seed = 20261230;
+      function randomIndex(length) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        return Math.floor(seed / 2 ** 32 * length);
+      }
+
+      while (cards.length < 2000) {
+        const index = cards.length - originalCount;
+        const level = levels[index % levels.length];
+        const additions = extra[level];
+        const anchor = additions[Math.floor(index / levels.length) % additions.length];
+        const words = new Map([[conceptKey(anchor), anchor]]);
+        const pool = pools[level];
+        while (words.size < 5) {
+          const word = pool[randomIndex(pool.length)];
+          if (!words.has(conceptKey(word))) words.set(conceptKey(word), word);
+        }
+        addCard({d:level, w:[...words.values()]});
+      }
+      return cards;
+    }
+
+    const FULL_CARD_DATABASE = buildCardDatabase();
+
+    const state = { teams:[], rounds:5, seconds:30, difficulty:'gemengd', sequence:[], sequenceIndex:0, vocabulary:null, currentCorrect:[], timer:null, remaining:30, running:false, paused:false, turnFinished:false, history:[] };
     const $ = id => document.getElementById(id);
     const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
     const shuffle = array => { const a=[...array]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -273,12 +338,62 @@
       $('teamList').innerHTML = Array.from({length:count}, (_,i) => `<div class="team-input"><strong>Team ${i+1}</strong><input class="team-name" aria-label="Naam team ${i+1}" placeholder="Naam van team ${i+1}" value="${escapeHtml(old[i]?.name || `Team ${i+1}`)}"><textarea class="team-people" aria-label="Spelers team ${i+1}" placeholder="Speler 1\nSpeler 2">${escapeHtml(old[i]?.people || '')}</textarea></div>`).join('');
     }
 
-    function selectedCards() {
-      const difficulty = state.difficulty;
-      let cards = FULL_CARD_DATABASE.filter(c => difficulty === 'gemengd' || c.d === difficulty);
-      if (difficulty === 'gemengd') cards = FULL_CARD_DATABASE;
-      const custom = $('customCards').value.split(/\r?\n/).map(line => line.split(';').map(x=>x.trim()).filter(Boolean)).filter(words=>words.length >= 5).map(words=>({d:'eigen',w:words.slice(0,5)}));
-      return [...cards, ...custom];
+    const seenByDifficulty = new Map();
+
+    function createVocabulary(difficulty, customText) {
+      const storageKey = `30-seconds:concepts:v1:${difficulty}`;
+      let used = seenByDifficulty.get(difficulty);
+      if (!used) {
+        used = new Set();
+        try {
+          const saved = JSON.parse(localStorage.getItem(storageKey));
+          if (Array.isArray(saved)) used = new Set(saved);
+        } catch { /* Keep drawing if local storage is unavailable. */ }
+        seenByDifficulty.set(difficulty, used);
+      }
+
+      const cards = FULL_CARD_DATABASE.filter(card => difficulty === 'gemengd' || card.d === difficulty);
+      const terms = new Map();
+      function addTerm(word) {
+        const key = conceptKey(word);
+        if (key && !terms.has(key)) terms.set(key, word);
+        return key;
+      }
+      const combinations = shuffle(cards.map(card => card.w.map(addTerm)));
+      const personalCards = [];
+      for (const line of customText.split(/\r?\n/)) {
+        const keys = [...new Set(line.split(';').map(word => word.trim()).filter(Boolean).map(addTerm))].filter(Boolean);
+        if (keys.length === 5) personalCards.push(keys);
+      }
+      return {terms, combinations:[...shuffle(personalCards), ...combinations], used, storageKey};
+    }
+
+    function drawCard(vocabulary) {
+      const {terms, combinations, used, storageKey} = vocabulary;
+      const available = () => [...terms.keys()].filter(key => !used.has(key));
+      let remaining = available();
+      if (remaining.length === 0) {
+        used.clear();
+        remaining = available();
+      }
+
+      let drawn;
+      if (remaining.length >= 5) {
+        drawn = combinations.find(keys => keys.every(key => !used.has(key))) || shuffle(remaining).slice(0, 5);
+        for (const key of drawn) used.add(key);
+      } else {
+        // Finish the old cycle before taking words from the new one.
+        used.clear();
+        const lastOfCycle = new Set(remaining);
+        const nextCycle = shuffle([...terms.keys()].filter(key => !lastOfCycle.has(key))).slice(0, 5 - remaining.length);
+        drawn = [...shuffle(remaining), ...nextCycle];
+        for (const key of nextCycle) used.add(key);
+      }
+
+      try {
+        localStorage.setItem(storageKey, JSON.stringify([...used]));
+      } catch { /* The in-memory set still spans games in this session. */ }
+      return drawn.map(key => terms.get(key));
     }
 
     function makeSequence() {
@@ -291,8 +406,8 @@
       state.teams=teamInputs.map((box,i)=>({name:box.querySelector('.team-name').value.trim() || `Team ${i+1}`, people:box.querySelector('.team-people').value.split(/[\n,]+/).map(x=>x.trim()).filter(Boolean), score:0}));
       state.teams.forEach(t=>{if(!t.people.length)t.people=['Speler 1'];});
       state.rounds=Math.max(1,Math.min(50,Number($('roundCount').value)||5));
-      state.deck=shuffle(selectedCards()); state.sequenceIndex=0; state.cardIndex=0; state.history=[]; makeSequence();
-      if(!state.deck.length){ alert('Er zijn geen kaartjes beschikbaar.'); return; }
+      state.vocabulary = createVocabulary(state.difficulty, $('customCards').value);
+      state.sequenceIndex=0; state.history=[]; makeSequence();
       $('setupScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); document.body.classList.add('game-mode'); if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
       loadTurn();
     }
@@ -303,11 +418,9 @@
     function loadTurn() {
       clearTimer(); state.running=false; state.paused=false; state.turnFinished=false; state.remaining=state.seconds;
       const turn=getTurn(); const team=state.teams[turn.team];
-      state.currentCard=state.deck[state.cardIndex % state.deck.length]; state.cardIndex++;
-      $('roundLabel').textContent=`${turn.round+1} / ${state.rounds}`; $('turnLabel').textContent=String(state.sequenceIndex+1); $('readyBanner').textContent=`${team.people[turn.player]}, ben je er klaar voor?`; $('readyBanner').classList.remove('running'); $('teamLabel').textContent=team.name; $('playerLabel').textContent=`Omschrijver: ${team.people[turn.player]}`; $('cardLabel').textContent=String(state.cardIndex); $('difficultyLabel').textContent=state.currentCard.d === 'eigen' ? 'Eigen kaartje' : state.difficulty[0].toUpperCase()+state.difficulty.slice(1);
-      $('timer').textContent=state.remaining; $('timer').className='timer'; state.currentCorrect=state.currentCard.w.map(()=>false);
-      $('terms').innerHTML=state.currentCard.w.map((word,i)=>`<button class="term" type="button" data-term-index="${i}" style="--tilt:${[-1.3,1.1,-.7,1.5,-1][i]}deg">${escapeHtml(word)}</button>`).join(''); $('terms').classList.add('hidden');
-      document.querySelectorAll('#terms .term').forEach(button=>button.addEventListener('click',()=>markCorrect(Number(button.dataset.termIndex))));
+      $('roundLabel').textContent=`${turn.round+1} / ${state.rounds}`; $('turnLabel').textContent=String(state.sequenceIndex+1); $('readyBanner').textContent=`${team.people[turn.player]}, ben je er klaar voor?`; $('readyBanner').classList.remove('running'); $('teamLabel').textContent=team.name; $('playerLabel').textContent=`Omschrijver: ${team.people[turn.player]}`; $('cardLabel').textContent=String(state.sequenceIndex+1); $('difficultyLabel').textContent=state.difficulty[0].toUpperCase()+state.difficulty.slice(1);
+      $('timer').textContent=state.remaining; $('timer').className='timer'; state.currentCorrect=[];
+      $('terms').innerHTML=''; $('terms').classList.add('hidden');
       $('turnStatus').textContent='Druk op Start beurt om de kaart te tonen.';
       $('startTurnBtn').classList.remove('hidden'); $('startTurnBtn').disabled=false; $('completeTurnBtn').disabled=true; $('startTurnBtn').textContent='Start beurt';
       $('nextLabel').textContent=nextTurnInfo() || 'Na deze beurt is het spel afgelopen'; renderScores(); renderHistory();
@@ -362,8 +475,12 @@
     }
 
     function startTurn() {
-      if (state.running) return;
+      if (state.running || state.turnFinished) return;
       unlockTimerAudio();
+      const words = drawCard(state.vocabulary);
+      state.currentCorrect = words.map(() => false);
+      $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}" style="--tilt:${[-1.3,1.1,-.7,1.5,-1][i]}deg">${escapeHtml(word)}</button>`).join('');
+      document.querySelectorAll('#terms .term').forEach(button => button.addEventListener('click', () => markCorrect(Number(button.dataset.termIndex))));
       state.running=true; state.paused=false; const activePlayer=getTurn() ? state.teams[getTurn().team].people[getTurn().player] : 'Deze speler'; $('readyBanner').textContent=`${activePlayer} is aan de beurt`; $('readyBanner').classList.add('running'); $('terms').classList.remove('hidden'); $('turnStatus').textContent='Klik direct op een begrip zodra het goed is geraden.'; $('startTurnBtn').classList.add('hidden'); $('startTurnBtn').disabled=true; $('completeTurnBtn').disabled=true; tick();
     }
     function tick() {
