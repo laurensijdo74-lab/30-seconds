@@ -85,11 +85,13 @@
     .game-layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:16px; }
     .card-area { padding:18px; }
     .terms { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; margin:6px 0; }
-    .term { min-height:44px; display:grid; place-items:center; text-align:center; overflow-wrap:anywhere; padding:6px; color:#101824; background:#fff8df; border:3px solid var(--yellow); border-radius:13px; font-size:clamp(14px,2.4vw,18px); font-weight:950; line-height:1.2; }
+    .term { position:relative; min-height:44px; display:grid; place-items:center; text-align:center; overflow-wrap:anywhere; padding:6px 32px; color:#101824; background:#fff8df; border:3px solid var(--yellow); border-radius:13px; font-size:clamp(14px,2.4vw,18px); font-weight:950; line-height:1.2; }
     .term:nth-child(2n) { background:#e9f4ff; border-color:var(--blue); }
     .term:nth-child(3n) { background:#f1eaff; border-color:#a88cff; }
-    .term { transition:border-color .12s ease, box-shadow .12s ease, opacity .12s ease; }
-    .terms .term.correct { border-color:var(--green); box-shadow:inset 0 0 0 2px var(--green); opacity:.92; }
+    .term { transition:background-color .12s ease, border-color .12s ease, color .12s ease; }
+    .terms .term.correct { color:#08251a; background:var(--green); border-color:#8bf4bb; }
+    .term-check { position:absolute; inset-block:0; inset-inline-end:7px; width:20px; height:20px; margin-block:auto; display:grid; place-items:center; border-radius:50%; background:#105639; color:#fff; font-size:14px; line-height:1; visibility:hidden; pointer-events:none; }
+    .term.correct .term-check { visibility:visible; }
     .term.incorrect { box-shadow:0 0 0 5px var(--red); opacity:.7; }
     .term-result { display:flex; justify-content:center; gap:10px; margin:8px 0 0; color:var(--muted); font-size:13px; }
     .term-result label { display:flex; align-items:center; gap:6px; margin:0; color:var(--text); cursor:pointer; }
@@ -485,7 +487,7 @@
       unlockTimerAudio();
       const words = drawCard(state.vocabulary);
       state.currentCorrect = words.map(() => false);
-      $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}">${escapeHtml(word)}</button>`).join('');
+      $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}" aria-pressed="false"><span>${escapeHtml(word)}</span><span class="term-check" aria-hidden="true">✓</span></button>`).join('');
       document.querySelectorAll('#terms .term').forEach(button => button.addEventListener('click', () => markCorrect(Number(button.dataset.termIndex))));
       state.running=true; state.paused=false; const activePlayer=getTurn() ? state.teams[getTurn().team].people[getTurn().player] : 'Deze speler'; $('readyBanner').textContent=`${activePlayer} is aan de beurt`; $('readyBanner').classList.add('running'); $('terms').classList.remove('hidden'); $('turnStatus').textContent='Klik direct op een begrip zodra het goed is geraden.'; $('startTurnBtn').classList.add('hidden'); $('startTurnBtn').disabled=true; $('completeTurnBtn').disabled=true; tick();
     }
@@ -501,7 +503,16 @@
       }, 1000);
     }
     function clearTimer(){if(state.timer){clearInterval(state.timer);state.timer=null;}}
-    function markCorrect(index){if(!state.running || state.turnFinished)return; state.currentCorrect[index]=!state.currentCorrect[index]; const button=document.querySelector(`#terms .term[data-term-index="${index}"]`); if(button)button.classList.toggle('correct',state.currentCorrect[index]);}
+    function markCorrect(index) {
+      if (!state.running || state.turnFinished) return;
+      const correct = !state.currentCorrect[index];
+      state.currentCorrect[index] = correct;
+      const button = document.querySelector(`#terms .term[data-term-index="${index}"]`);
+      if (button) {
+        button.classList.toggle('correct', correct);
+        button.setAttribute('aria-pressed', String(correct));
+      }
+    }
     function finishTurn() {
       if (state.turnFinished) return;
       state.remaining = 0;
