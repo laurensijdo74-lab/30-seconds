@@ -116,6 +116,12 @@
     body.game-mode .topbar { display:none; }
     body.game-mode { overflow-x:hidden; }
     body.game-mode .wrap { max-width:none; height:100dvh; padding:8px 12px; }
+    .turn-prompt { height:100%; display:grid; place-items:center; overflow:auto; text-align:center; padding:20px; }
+    .turn-prompt-content { width:min(100%, 720px); }
+    .turn-prompt h2 { margin:10px 0; font-size:clamp(36px,9vw,76px); line-height:1.04; overflow-wrap:anywhere; }
+    .turn-prompt h2:focus { outline:none; }
+    .turn-prompt-team { color:var(--muted); font-size:clamp(16px,4vw,25px); overflow-wrap:anywhere; }
+    .turn-prompt .prompt-confirm { margin-top:clamp(20px,5vh,40px); min-width:140px; min-height:48px; font-size:18px; }
     .modal-backdrop { display:none; position:fixed; z-index:20; inset:0; align-items:center; justify-content:center; background:rgba(0,0,0,.75); padding:18px; }
     .modal-backdrop.show { display:flex; }
     .modal { width:min(600px,100%); background:var(--panel); border:1px solid var(--line); border-radius:17px; padding:21px; box-shadow:var(--shadow); }
@@ -130,7 +136,6 @@
     body.game-mode .card-area { min-height:0; padding:9px; }
     body.game-mode .timer { padding:4px 8px; font-size:clamp(52px,10vw,86px); }
     body.game-mode .game-actions { gap:5px; margin:4px 0; }
-    body.game-mode .game-actions:has(> button.hidden),
     body.game-mode .game-actions:has(> #completeTurnBtn:disabled) { display:none; }
     body.game-mode .btn.big { padding:9px 14px; font-size:15px; }
     body.game-mode #turnStatus { margin:2px 0 4px !important; font-size:11px; }
@@ -183,24 +188,30 @@
       </div>
     </section>
 
+    <section id="turnPrompt" class="turn-prompt hidden" aria-labelledby="turnPromptTitle">
+      <div class="turn-prompt-content">
+        <p id="turnPromptLabel" class="eyebrow">Volgende speler</p>
+        <h2 id="turnPromptTitle" tabindex="-1"></h2>
+        <p id="turnPromptTeam" class="turn-prompt-team"></p>
+        <button id="turnPromptBtn" class="btn primary prompt-confirm" type="button">OK</button>
+      </div>
+    </section>
+
     <section id="gameScreen" class="hidden">
-      <div class="ready-banner" id="readyBanner">Speler 1, ben je er klaar voor?</div>
+      <div class="ready-banner running" id="readyBanner">Speler 1 is aan de beurt</div>
       <div class="game-head">
         <div class="round-box">Ronde <strong id="roundLabel">1 / 5</strong></div>
         <div class="turn-summary"><strong id="teamLabel">Team 1</strong><span id="playerLabel">Omschrijver: speler 1</span></div>
         <div class="round-box right">Beurt <strong id="turnLabel">1</strong></div>
       </div>
 
-      <div class="game-layout">
+      <div class="game-layout" id="gameLayout">
         <section class="card card-area">
           <div class="muted">Kaartje <span id="cardLabel">1</span> · <span id="difficultyLabel">Gemengd</span></div>
           <div class="timer" id="timer">30</div>
           <div class="terms" id="terms"></div>
-          <p class="muted" id="turnStatus" style="text-align:center;margin:0 0 8px">Druk op Start beurt om de kaart te tonen.</p>
-          <div class="game-actions">
-            <button class="btn primary big" id="startTurnBtn" type="button">Start beurt</button>
-          </div>
-          <div class="game-actions"><button class="btn" id="completeTurnBtn" type="button" disabled>Klaar — volgende speler</button></div>
+          <p class="muted" id="turnStatus" style="text-align:center;margin:0 0 8px">Tik op elk goed geraden begrip.</p>
+          <div class="game-actions"><button class="btn primary big" id="completeTurnBtn" type="button" disabled>Volgende</button></div>
         </section>
         <aside class="card scorebar">
           <h3>Tussenstand</h3>
@@ -216,7 +227,7 @@
     </section>
   </main>
 
-  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2>Spelregels</h2><p>De omschrijver probeert zoveel mogelijk van de vijf begrippen te laten raden binnen de gekozen tijd. Klik tijdens de beurt direct op ieder begrip dat goed is geraden. Elk goed begrip is één punt.</p><p>De teams zijn automatisch aan de beurt. Binnen een team wisselt de omschrijver per beurt door de spelerslijst. Na de bel klik je op <strong>Klaar — volgende speler</strong>; daarna zie je de nieuwe tussenstand en wie hierna speelt.</p><div class="actions"><button class="btn primary" id="closeRulesBtn" type="button">Begrepen</button></div></div></div>
+  <div class="modal-backdrop" id="modalBackdrop"><div class="modal"><h2>Spelregels</h2><p>De omschrijver probeert zoveel mogelijk van de vijf begrippen te laten raden binnen de gekozen tijd. Tik op ieder begrip dat goed is geraden. Elk goed begrip is één punt.</p><p>De spelers komen om de beurt aan bod. Na de bel kun je de markeringen nog aanpassen. Tik op <strong>Volgende</strong> om de punten vast te leggen en de telefoon door te geven. De volgende speler tikt op <strong>OK</strong> en bevestigt daarna de klaarvraag met <strong>OK</strong> om de klok te starten.</p><div class="actions"><button class="btn primary" id="closeRulesBtn" type="button">Begrepen</button></div></div></div>
 
   <script>
     // Eigen kaartdatabase; geen kaartteksten uit het commerciële spel overgenomen.
@@ -335,7 +346,7 @@
 
     const FULL_CARD_DATABASE = buildCardDatabase();
 
-    const state = { teams:[], rounds:5, seconds:30, difficulty:'gemengd', sequence:[], sequenceIndex:0, vocabulary:null, currentCorrect:[], timer:null, remaining:30, running:false, paused:false, turnFinished:false, history:[] };
+    const state = { teams:[], rounds:5, seconds:30, difficulty:'gemengd', sequence:[], sequenceIndex:0, vocabulary:null, currentCorrect:[], timer:null, remaining:30, turnPhase:'idle', history:[] };
     const $ = id => document.getElementById(id);
     const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
     const shuffle = array => { const a=[...array]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
@@ -416,22 +427,41 @@
       state.rounds=Math.max(1,Math.min(50,Number($('roundCount').value)||5));
       state.vocabulary = createVocabulary(state.difficulty, $('customCards').value);
       state.sequenceIndex=0; state.history=[]; makeSequence();
-      $('setupScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('gameScreen').classList.remove('hidden'); document.body.classList.add('game-mode'); if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
-      loadTurn();
+      $('setupScreen').classList.add('hidden');
+      $('endScreen').classList.add('hidden');
+      document.body.classList.add('game-mode');
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+      prepareTurn('ready');
     }
 
     function getTurn() { return state.sequence[state.sequenceIndex]; }
     function nextTurnInfo() { const n=state.sequence[state.sequenceIndex+1]; if(!n)return null; return `${state.teams[n.team].name} — ${state.teams[n.team].people[n.player]}`; }
 
-    function loadTurn() {
-      clearTimer(); state.running=false; state.paused=false; state.turnFinished=false; state.remaining=state.seconds;
-      const turn=getTurn(); const team=state.teams[turn.team];
-      $('roundLabel').textContent=`${turn.round+1} / ${state.rounds}`; $('turnLabel').textContent=String(state.sequenceIndex+1); $('readyBanner').textContent=`${team.people[turn.player]}, ben je er klaar voor?`; $('readyBanner').classList.remove('running'); $('teamLabel').textContent=team.name; $('playerLabel').textContent=`Omschrijver: ${team.people[turn.player]}`; $('cardLabel').textContent=String(state.sequenceIndex+1); $('difficultyLabel').textContent=state.difficulty[0].toUpperCase()+state.difficulty.slice(1);
-      $('timer').textContent=state.remaining; $('timer').className='timer'; state.currentCorrect=[];
-      $('terms').innerHTML=''; $('terms').classList.add('hidden');
-      $('turnStatus').textContent='Druk op Start beurt om de kaart te tonen.';
-      $('startTurnBtn').classList.remove('hidden'); $('startTurnBtn').disabled=false; $('completeTurnBtn').disabled=true; $('startTurnBtn').textContent='Start beurt';
-      $('nextLabel').textContent=nextTurnInfo() || 'Na deze beurt is het spel afgelopen'; renderScores(); renderHistory();
+    function prepareTurn(phase) {
+      state.remaining = state.seconds;
+      state.currentCorrect = [];
+      $('terms').innerHTML = '';
+      $('completeTurnBtn').disabled = true;
+      $('gameScreen').classList.add('hidden');
+      showTurnPrompt(phase);
+    }
+
+    function showTurnPrompt(phase) {
+      const turn = getTurn();
+      const team = state.teams[turn.team];
+      const player = team.people[turn.player];
+      const handover = phase === 'handover';
+      state.turnPhase = phase;
+      $('turnPromptLabel').classList.toggle('hidden', !handover);
+      $('turnPromptTitle').textContent = handover ? player : `${player}, ben je er klaar voor?`;
+      $('turnPromptTeam').textContent = team.name;
+      $('turnPrompt').classList.remove('hidden');
+      $('turnPromptTitle').focus({preventScroll: true});
+    }
+
+    function confirmTurnPrompt() {
+      if (state.turnPhase === 'handover') showTurnPrompt('ready');
+      else if (state.turnPhase === 'ready') startTurn();
     }
 
     let timerAudio;
@@ -483,18 +513,39 @@
     }
 
     function startTurn() {
-      if (state.running || state.turnFinished) return;
+      if (state.turnPhase !== 'ready') return;
       unlockTimerAudio();
+      const turn = getTurn();
+      const team = state.teams[turn.team];
+      const player = team.people[turn.player];
       const words = drawCard(state.vocabulary);
       state.currentCorrect = words.map(() => false);
       $('terms').innerHTML = words.map((word, i) => `<button class="term" type="button" data-term-index="${i}" aria-pressed="false"><span>${escapeHtml(word)}</span><span class="term-check" aria-hidden="true">✓</span></button>`).join('');
       document.querySelectorAll('#terms .term').forEach(button => button.addEventListener('click', () => markCorrect(Number(button.dataset.termIndex))));
-      state.running=true; state.paused=false; const activePlayer=getTurn() ? state.teams[getTurn().team].people[getTurn().player] : 'Deze speler'; $('readyBanner').textContent=`${activePlayer} is aan de beurt`; $('readyBanner').classList.add('running'); $('terms').classList.remove('hidden'); $('turnStatus').textContent='Klik direct op een begrip zodra het goed is geraden.'; $('startTurnBtn').classList.add('hidden'); $('startTurnBtn').disabled=true; $('completeTurnBtn').disabled=true; tick();
+      const turnNumber = String(state.sequenceIndex + 1);
+      $('readyBanner').textContent = `${player} is aan de beurt`;
+      $('roundLabel').textContent = `${turn.round + 1} / ${state.rounds}`;
+      $('turnLabel').textContent = turnNumber;
+      $('teamLabel').textContent = team.name;
+      $('playerLabel').textContent = `Omschrijver: ${player}`;
+      $('cardLabel').textContent = turnNumber;
+      $('difficultyLabel').textContent = state.difficulty[0].toUpperCase() + state.difficulty.slice(1);
+      $('timer').textContent = state.remaining;
+      $('timer').className = 'timer';
+      $('turnStatus').textContent = 'Tik op elk goed geraden begrip.';
+      $('nextLabel').textContent = nextTurnInfo() || 'Na deze beurt is het spel afgelopen';
+      renderScores();
+      renderHistory();
+      $('turnPrompt').classList.add('hidden');
+      $('gameScreen').classList.remove('hidden');
+      $('gameLayout').scrollTop = 0;
+      state.turnPhase = 'playing';
+      tick();
     }
     function tick() {
       clearTimer();
       state.timer = setInterval(() => {
-        if (!state.running || state.paused) return;
+        if (state.turnPhase !== 'playing') return;
         state.remaining--;
         $('timer').textContent = state.remaining;
         if (state.remaining <= 10) $('timer').className = 'timer warning';
@@ -504,7 +555,7 @@
     }
     function clearTimer(){if(state.timer){clearInterval(state.timer);state.timer=null;}}
     function markCorrect(index) {
-      if (!state.running || state.turnFinished) return;
+      if (state.turnPhase !== 'playing' && state.turnPhase !== 'scoring') return;
       const correct = !state.currentCorrect[index];
       state.currentCorrect[index] = correct;
       const button = document.querySelector(`#terms .term[data-term-index="${index}"]`);
@@ -514,18 +565,31 @@
       }
     }
     function finishTurn() {
-      if (state.turnFinished) return;
+      if (state.turnPhase !== 'playing') return;
       state.remaining = 0;
-      state.running = false;
-      state.turnFinished = true;
+      state.turnPhase = 'scoring';
       clearTimer();
       $('timer').textContent = '0';
       $('timer').className = 'timer finished';
       $('completeTurnBtn').disabled = false;
-      $('turnStatus').textContent = 'Tijd om. Klik op Klaar zodra de score is verwerkt.';
+      $('turnStatus').textContent = 'Tijd om. Tik de goede antwoorden aan en kies Volgende.';
       ringTimerBell();
     }
-    function completeTurn(){ if(!state.turnFinished)return; const correct=state.currentCorrect.filter(Boolean).length; const turn=getTurn(); state.teams[turn.team].score+=correct; state.history.unshift({round:turn.round+1, team:state.teams[turn.team].name, player:state.teams[turn.team].people[turn.player], correct}); renderScores(); renderHistory(); if(state.sequenceIndex>=state.sequence.length-1){ showEnd(); return; } state.sequenceIndex++; loadTurn(); }
+    function completeTurn() {
+      if (state.turnPhase !== 'scoring') return;
+      const turn = getTurn();
+      const team = state.teams[turn.team];
+      const correct = state.currentCorrect.filter(Boolean).length;
+      team.score += correct;
+      state.history.unshift({round:turn.round + 1, team:team.name, player:team.people[turn.player], correct});
+      if (state.sequenceIndex === state.sequence.length - 1) {
+        state.turnPhase = 'ended';
+        showEnd();
+        return;
+      }
+      state.sequenceIndex++;
+      prepareTurn('handover');
+    }
 
     function renderScores(target='scoreList') { const order=[...state.teams].map((t,index)=>({...t,index})).sort((a,b)=>b.score-a.score); $(target).innerHTML=order.map((t,i)=>`<div class="score-row ${getTurn()&&t.index===getTurn().team?'active':''}"><span class="place">${i+1}</span><strong>${escapeHtml(t.name)}</strong><b>${t.score}</b></div>`).join(''); }
     function renderHistory(){ $('history').innerHTML=state.history.length?'<h3>Beurten</h3>'+state.history.map(h=>`<div class="history-row"><strong>Ronde ${h.round}</strong> · ${escapeHtml(h.team)} (${escapeHtml(h.player)})<br><span class="muted">${h.correct}/5 goed</span></div>`).join(''):''; }
@@ -538,8 +602,8 @@
       }
     }
 
-    function openSettings(){clearTimer(); state.running=false; $('gameScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden'); document.body.classList.remove('game-mode'); if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
-    $('teamCount').addEventListener('change',renderTeamInputs); $('startBtn').addEventListener('click',startGame); $('startTurnBtn').addEventListener('click',startTurn); $('completeTurnBtn').addEventListener('click',completeTurn); $('newGameBtn').addEventListener('click',()=>{openSettings();});
+    function openSettings(){clearTimer(); state.turnPhase='idle'; $('turnPrompt').classList.add('hidden'); $('gameScreen').classList.add('hidden'); $('endScreen').classList.add('hidden'); $('setupScreen').classList.remove('hidden'); document.body.classList.remove('game-mode'); if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}
+    $('teamCount').addEventListener('change',renderTeamInputs); $('startBtn').addEventListener('click',startGame); $('turnPromptBtn').addEventListener('click',confirmTurnPrompt); $('completeTurnBtn').addEventListener('click',completeTurn); $('newGameBtn').addEventListener('click',openSettings);
     document.querySelectorAll('#timePresets .preset').forEach(b=>b.addEventListener('click',()=>{state.seconds=Number(b.dataset.seconds);setPreset('timePresets','seconds',b.dataset.seconds);}));
     document.querySelectorAll('#difficultyPresets .preset').forEach(b=>b.addEventListener('click',()=>{state.difficulty=b.dataset.difficulty;setPreset('difficultyPresets','difficulty',b.dataset.difficulty);}));
     $('rulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.add('show')); $('closeRulesBtn').addEventListener('click',()=>$('modalBackdrop').classList.remove('show')); $('modalBackdrop').addEventListener('click',e=>{if(e.target.id==='modalBackdrop')$('modalBackdrop').classList.remove('show');});
